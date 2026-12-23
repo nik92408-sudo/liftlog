@@ -74,6 +74,15 @@ function goalLines(v,ex){
   return h('div',{},['L','R'].map(k=>h('div',{},sideName(ex,k)+': '+goalText(sideVar(v,k)))));
 }
 
+/* reps still to add before the weight goes up: cap reached at base + cap */
+function untilWeight(g,passed){
+  if(!(g.cap>0))return'No rep cap set for this exercise.';
+  const top=g.base+g.cap, left=Math.max(0,top-g.min);
+  if(left)return left+(left===1?' rep':' reps')+' until increasing weight (at '+g.min+' now, cap '+top+')';
+  return passed?'0 reps left: cap of '+top+' passed. Increase the weight and go back to '+g.base+' reps.'
+    :'0 reps left to add: pass '+top+' reps, then increase the weight.';
+}
+
 /* pass/fail for one side of one logged exercise */
 function judge(entry,k){
   const g=goalOf(entry,k), work=entry.sets.filter(s=>!s.warm);
@@ -202,7 +211,7 @@ function summaryView(id){
       return h('div',{},
         h('div',{class:r.pass?'ok':'bad'},(r.pass?'✓ Passed':'✗ Failed')+(k==='B'?'':' ('+sideName(e,k)+')')+': '+r.text),
         !r.pass?h('div',{class:'dim'},'Leave these fields as they are to repeat.'):null,
-        r.pass&&g.cap>0&&g.min>=g.base+g.cap?h('div',{},'You have hit your rep cap (+'+g.cap+'). Time to add weight and drop back to '+g.base+' reps.'):null,
+        h('div',{},h('b',{},untilWeight(g,r.pass))),
         h('div',{class:'row'},numField('Weight ('+unit()+')',f.weight,x=>f.weight=num(x)),numField('Sets',f.sets,x=>f.sets=num(x))),
         h('div',{class:'row'},numField(v.mode==='range'?'Min reps':'Reps',f.min,x=>f.min=num(x)),v.mode==='range'?numField('Max reps',f.max,x=>f.max=num(x)):null));
     });
